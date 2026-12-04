@@ -1,0 +1,6 @@
+paso	estado	pendiente	pila	situacion
+0	q0	aabb	Z	activa
+1	q0	abb	AAZ	activa
+2	q0	bb	AAAAZ	activa
+3	q1	b	AAAZ	activa
+4	q1	λ	AAZ	activa

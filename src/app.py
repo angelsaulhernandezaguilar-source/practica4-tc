@@ -12,6 +12,8 @@ Este archivo solo conecta controles con el núcleo:
 * validadores.py — los validadores de formatos reales (Práctica 4);
 * visualizacion.py — las posiciones, la geometría de las flechas y los cuadros de
   la simulación gráfica (Práctica 5). Aquí solo se pinta lo que ese módulo calcula.
+* pila.py — los autómatas de pila: definición, archivos .jff, exploración de las
+  configuraciones y cuadros de la simulación (Práctica 6).
 
 Ninguna regla del autómata vive aquí; por eso el núcleo se prueba con pytest
 sin abrir la interfaz.
@@ -58,16 +60,31 @@ from expresiones import (
 )
 from formatos import FormatoInvalido, a_texto, desde_texto, posiciones, resumen_quintupla
 from validadores import VALIDADORES
+from pila import (
+    CRITERIOS,
+    ESTADO_FINAL,
+    FormatoDePilaInvalido,
+    SimulacionDePila,
+    desde_definicion,
+    ejemplo_anexo1,
+    escribir_jff as escribir_pila_jff,
+    escribir_transiciones,
+    leer_jff as leer_pila_jff,
+    mostrar_pila,
+)
 from visualizacion import (
+    ALTO_RENGLON,
     CONVERSIONES,
     RADIO,
     RADIO_LAZO,
     SimulacionGrafica,
     calcular_posiciones,
     construir_escena,
+    construir_escena_rotulada,
     convertir as convertir_para_dibujo,
     estado_en,
     mover_estado,
+    posiciones_rotuladas,
 )
 from lenguajes import (
     cerradura_kleene,
@@ -80,6 +97,7 @@ from lenguajes import (
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CARPETA_EJEMPLOS = RAIZ / "automatas"
+CARPETA_PILA = RAIZ / "pila"
 
 # Modos de simulación de un autómata no determinista (ver docs/03-simulador.md).
 TODOS_LOS_CAMINOS = "caminos"
@@ -133,6 +151,14 @@ def figuras(escena) -> list:
         else:
             lista.append(cv.Line(arco.inicio[0], arco.inicio[1], arco.fin[0], arco.fin[1], pintura))
         lista.append(punta(arco.punta[0], arco.punta[1], arco.angulo, color))
+        if arco.renglones:
+            # Etiqueta de un autómata de pila: un renglón por transición; solo se resalta el usado.
+            arriba = arco.etiqueta_en[1] - (len(arco.renglones) - 1) * ALTO_RENGLON / 2
+            for k, (renglon, usado) in enumerate(arco.renglones):
+                lista.append(texto(arco.etiqueta_en[0], arriba + k * ALTO_RENGLON - 2, renglon,
+                                   color=ft.Colors.DEEP_ORANGE_900 if usado else ft.Colors.BLUE_900,
+                                   negrita=usado))
+            continue
         lista.append(texto(arco.etiqueta_en[0], arco.etiqueta_en[1] - 2, arco.etiqueta,
                            color=ft.Colors.DEEP_ORANGE_900 if arco.resaltado else ft.Colors.BLACK,
                            negrita=arco.resaltado))
@@ -157,11 +183,15 @@ _posiciones_guardadas: dict = {}
 class Lienzo:
     """Un autómata dibujado en un Canvas, con estados que se reubican arrastrándolos."""
 
-    def __init__(self, aut: Automata, activos=frozenset(), usadas=(), ancho_minimo=0, alto_minimo=0):
+    def __init__(self, aut: Automata, activos=frozenset(), usadas=(), ancho_minimo=0, alto_minimo=0,
+                 rotulado=False):
         self.aut = aut
         self.activos, self.usadas = frozenset(activos), list(usadas)
-        self.clave = (aut.nombre, tuple(aut.estados), aut.inicial, aut.num_transiciones())
-        self.pos = dict(_posiciones_guardadas.get(self.clave) or calcular_posiciones(aut))
+        # Con ``rotulado`` (autómatas de pila) cada transición ocupa un renglón de la etiqueta.
+        self.escena = construir_escena_rotulada if rotulado else construir_escena
+        self.posiciones = posiciones_rotuladas if rotulado else calcular_posiciones
+        self.clave = (rotulado, aut.nombre, tuple(aut.estados), aut.inicial, aut.num_transiciones())
+        self.pos = dict(_posiciones_guardadas.get(self.clave) or self.posiciones(aut))
         self.arrastrado = None
         self.ancho, self.alto = ancho_minimo, alto_minimo
         self.canvas = cv.Canvas([])
@@ -173,7 +203,7 @@ class Lienzo:
         self.pintar()
 
     def pintar(self, actualizar=False):
-        escena = construir_escena(self.aut, self.pos, self.activos, self.usadas)
+        escena = self.escena(self.aut, self.pos, self.activos, self.usadas)
         self.pos = dict(escena.posiciones)
         _posiciones_guardadas[self.clave] = dict(self.pos)
         # Mientras se arrastra el lienzo no se encoge, para que el dibujo no salte.
@@ -190,7 +220,7 @@ class Lienzo:
 
     def reacomodar(self):
         """Vuelve a las posiciones calculadas."""
-        self.pos = calcular_posiciones(self.aut)
+        self.pos = self.posiciones(self.aut)
         self.ancho = self.alto = 0
         self.pintar(True)
 
@@ -233,7 +263,7 @@ def tabla_de_filas(filas, resaltar=None) -> ft.DataTable:
 # ----------------------------------------------------------------------
 
 def main(page: ft.Page):
-    page.title = "Prácticas 2 a 5 — Simulador de autómatas finitos y expresiones regulares"
+    page.title = "Prácticas 2 a 6 — Simulador de autómatas finitos, expresiones regulares y autómatas de pila"
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
 
@@ -1340,15 +1370,244 @@ def main(page: ft.Page):
                vertical_alignment=ft.CrossAxisAlignment.START),
     ], spacing=10)
 
+    # ------------------------------------------------------------------
+    # Pestaña 10: autómatas de pila (Práctica 6, Ejercicio 2)
+    # ------------------------------------------------------------------
+    def pilas_disponibles() -> list[str]:
+        if not CARPETA_PILA.is_dir():
+            return []
+        return sorted(str(r.relative_to(CARPETA_PILA)).replace(os.sep, "/") for r in CARPETA_PILA.rglob("*.jff"))
+
+    lista_pilas = ft.Dropdown(label="Autómatas de pila del repositorio", width=360, enable_filter=True,
+                              editable=True, options=[ft.DropdownOption(n) for n in pilas_disponibles()])
+    campo_q_p = ft.TextField(label="Estados Q (vacío = los de las transiciones)", width=330)
+    campo_q0_p = ft.TextField(label="Estado inicial", width=150)
+    campo_f_p = ft.TextField(label="Estados finales F", width=200)
+    campo_z_p = ft.TextField(label="Símbolo inicial de la pila", width=200)
+    criterio_p = ft.Dropdown(label="Criterio de aceptación", width=230, value=ESTADO_FINAL,
+                             options=[ft.DropdownOption(key=k, text="Por " + t) for k, t in CRITERIOS.items()])
+    campo_delta_p = ft.TextField(label="Transiciones, una por línea: origen, lee, saca -> destino, mete   (λ = vacío)",
+                                 multiline=True, min_lines=5, max_lines=14, width=560,
+                                 text_style=ft.TextStyle(font_family="monospace"))
+    error_p = ft.Text(color=ft.Colors.RED_700, selectable=True)
+    resumen_p = ft.Text(selectable=True, font_family="monospace", size=12)
+    dibujo_p = ft.Row(scroll=ft.ScrollMode.AUTO)
+    campo_cadena_p = ft.TextField(label="Cadena w (vacía = λ)", width=280)
+    recorrido_p = ft.Dropdown(label="Recorrido que se sigue", width=560)
+    cinta_p = ft.Row(spacing=3, wrap=True)
+    pila_p = ft.Column(spacing=2, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
+    lectura_p = ft.Text(selectable=True, size=14)
+    explicacion_p = ft.Text(selectable=True, width=900)
+    veredicto_p = ft.Text(size=18, weight=ft.FontWeight.BOLD)
+    configs_p = ft.Column(spacing=4)
+    traza_p = ft.Column(spacing=4)
+    ap = {"pda": None, "lienzo": None, "sim": None, "cadena": None}
+
+    def limpiar_simulacion_p():
+        ap["sim"], ap["cadena"] = None, None
+        recorrido_p.options, recorrido_p.value = [], None
+        cinta_p.controls, pila_p.controls, configs_p.controls, traza_p.controls = [], [], [], []
+        lectura_p.value = explicacion_p.value = veredicto_p.value = ""
+
+    def fijar_pila(pda, aviso=None, llenar=True):
+        """Deja ``pda`` como autómata de pila actual: llena el formulario, lo dibuja y borra la simulación."""
+        ap["pda"] = pda
+        if llenar:
+            campo_q_p.value = ", ".join(pda.estados)
+            campo_q0_p.value = pda.inicial
+            campo_f_p.value = ", ".join(q for q in pda.estados if q in pda.aceptacion)
+            campo_z_p.value = pda.simbolo_inicial
+            criterio_p.value = pda.criterio
+            campo_delta_p.value = escribir_transiciones(pda)
+        error_p.value = ""
+        resumen_p.value = pda.resumen()
+        ap["lienzo"] = Lienzo(pda.esqueleto(), ancho_minimo=520, alto_minimo=260, rotulado=True)
+        dibujo_p.controls = [ap["lienzo"].control]
+        limpiar_simulacion_p()
+        if aviso:
+            avisar(aviso)
+
+    def aplicar_pila(e=None):
+        try:
+            pda = desde_definicion(campo_q_p.value, campo_q0_p.value, campo_f_p.value, campo_delta_p.value,
+                                   campo_z_p.value, criterio_p.value,
+                                   ap["pda"].nombre if ap["pda"] else "automata-de-pila")
+        except AutomataInvalido as err:
+            error_p.value = str(err)
+            page.update()
+            return
+        fijar_pila(pda, f"Autómata de pila definido: {len(pda.estados)} estados y {len(pda.transiciones)} "
+                        f"transiciones.", llenar=False)
+        page.update()
+
+    def cargar_pila_texto(texto, nombre_archivo):
+        try:
+            pda = leer_pila_jff(texto, pathlib.Path(nombre_archivo).stem)
+        except (FormatoDePilaInvalido, AutomataInvalido) as err:
+            avisar(f"No se pudo leer {nombre_archivo}: {err}", error=True)
+            return
+        fijar_pila(pda, f"Cargado {nombre_archivo}: {pda.tipo}.")
+        page.update()
+
+    def cargar_pila_ejemplo(e):
+        if lista_pilas.value:
+            ruta = CARPETA_PILA / lista_pilas.value
+            cargar_pila_texto(ruta.read_text(encoding="utf-8"), ruta.name)
+
+    async def abrir_pila(e):
+        archivos = await selector.pick_files(allowed_extensions=["jff"], with_data=True)
+        if not archivos:
+            return
+        f = archivos[0]
+        datos = bytes(f.bytes) if f.bytes is not None else pathlib.Path(f.path).read_bytes()
+        cargar_pila_texto(datos.decode("utf-8"), f.name)
+
+    async def guardar_pila(e):
+        if ap["pda"] is None:
+            avisar("Primero defina o cargue un autómata de pila.", error=True)
+            return
+        texto = escribir_pila_jff(ap["pda"], ap["lienzo"].pos if ap["lienzo"] else None)
+        await guardar_archivo((ap["pda"].nombre or "automata-de-pila") + ".jff", texto.encode("utf-8"))
+
+    def cargar_anexo(e):
+        fijar_pila(ejemplo_anexo1(), "Cargado el autómata del Anexo 1.")
+        page.update()
+
+    def reacomodar_p(e):
+        if ap["lienzo"]:
+            ap["lienzo"].reacomodar()
+
+    def preparar_simulacion_p():
+        """Explora la cadena si cambió. Devuelve False si no hay autómata."""
+        if ap["pda"] is None:
+            avisar("Primero defina o cargue un autómata de pila.", error=True)
+            return False
+        w = campo_cadena_p.value or ""
+        if ap["sim"] is None or ap["cadena"] != w:
+            sim = SimulacionDePila(ap["pda"], w)
+            ap["sim"], ap["cadena"] = sim, w
+            recorrido_p.options = [ft.DropdownOption(key=str(k), text=sim.describir_final(k))
+                                   for k in range(len(sim.finales))]
+            recorrido_p.value = str(sim.elegido)
+            if sim.fuera:
+                avisar(f"Símbolos fuera de Σ: {', '.join(sim.fuera)}. La cadena se rechazará.", error=True)
+        return True
+
+    def mover_p(delta):
+        def accion(e):
+            nueva = ap["sim"] is None or ap["cadena"] != (campo_cadena_p.value or "")
+            if not preparar_simulacion_p():
+                return
+            sim = ap["sim"]
+            if not nueva or delta > 1:
+                sim.i = max(0, min(sim.total, sim.i + delta))
+            mostrar_cuadro_p()
+        return accion
+
+    def cambiar_recorrido_p(e):
+        if ap["sim"] is not None and recorrido_p.value is not None:
+            ap["sim"].seguir(int(recorrido_p.value))
+            mostrar_cuadro_p()
+
+    def mostrar_cuadro_p():
+        sim = ap["sim"]
+        c = sim.actual
+        cfg = c.config
+        ap["lienzo"].resaltar(c.activos, c.usadas)
+        leidos = len(c.leido)
+
+        def casilla(simbolo, k):
+            leida = k < leidos
+            return ft.Container(
+                ft.Text(simbolo, size=16, weight=None if leida else ft.FontWeight.BOLD,
+                        color=ft.Colors.GREY_600 if leida else ft.Colors.BLACK),
+                width=34, height=34, alignment=ft.Alignment.CENTER,
+                bgcolor=ft.Colors.GREEN_100 if leida else (ft.Colors.AMBER_300 if k == leidos else ft.Colors.WHITE),
+                border=ft.Border.all(2 if k == leidos else 1,
+                                     ft.Colors.DEEP_ORANGE_700 if k == leidos else ft.Colors.GREY_400))
+
+        cinta_p.controls = ([casilla(a, k) for k, a in enumerate(sim.cadena)]
+                            or [ft.Text("λ (cadena vacía)", size=16, italic=True)])
+
+        def celda(simbolo, k):
+            return ft.Container(
+                ft.Text(simbolo, size=18, weight=ft.FontWeight.BOLD), width=70, height=34,
+                alignment=ft.Alignment.CENTER,
+                bgcolor=ft.Colors.AMBER_300 if k == 0 else ft.Colors.BLUE_50,
+                border=ft.Border.all(2 if k == 0 else 1,
+                                     ft.Colors.DEEP_ORANGE_700 if k == 0 else ft.Colors.BLUE_GREY_400))
+
+        pila_p.controls = ([ft.Text("Pila", weight=ft.FontWeight.BOLD), ft.Text("tope ↓", size=12, italic=True)]
+                           + ([celda(x, k) for k, x in enumerate(cfg.pila)]
+                              or [ft.Container(ft.Text("vacía", italic=True), width=70, height=34,
+                                               alignment=ft.Alignment.CENTER,
+                                               border=ft.Border.all(1, ft.Colors.GREY_400))])
+                           + [ft.Text("fondo", size=12, italic=True)])
+        lectura_p.value = (f"Transición {sim.i} de {sim.total}.   Estado: {cfg.estado}   ·   Entrada pendiente: "
+                           f"{mostrar_cadena(cfg.pendiente)}   ·   Tope: {cfg.tope or 'λ'}   ·   "
+                           f"Pila (tope a la izquierda): {mostrar_pila(cfg.pila)}")
+        explicacion_p.value = sim.explicar()
+        if sim.terminada:
+            veredicto_p.value = f"«{mostrar_cadena(sim.cadena)}» {sim.veredicto()}"
+            veredicto_p.color = (ft.Colors.GREEN_800 if sim.acepta else
+                                 ft.Colors.ORANGE_800 if sim.indeciso else ft.Colors.RED_800)
+        else:
+            veredicto_p.value, veredicto_p.color = "Simulación en curso…", ft.Colors.BLUE_GREY_700
+        filas = [["", "Estado", "Entrada pendiente", "Pila"],
+                 ["recorrido mostrado", cfg.estado, mostrar_cadena(cfg.pendiente), mostrar_pila(cfg.pila)]]
+        filas += [["otra posible", x.estado, mostrar_cadena(x.pendiente), mostrar_pila(x.pila)] for x in c.otras[:30]]
+        configs_p.controls = [
+            ft.Text(f"Configuraciones después de {sim.i} transiciones ({len(c.otras) + 1}; la exploración completa "
+                    f"tiene {sim.exploracion.total}):", weight=ft.FontWeight.BOLD),
+            ft.Row([tabla_de_filas(filas, 0)], scroll=ft.ScrollMode.AUTO)]
+        if len(c.otras) > 30:
+            configs_p.controls.append(ft.Text(f"(se muestran 30 de las otras {len(c.otras)})", italic=True))
+        traza_p.controls = [ft.Text("Recorrido hasta este paso:", weight=ft.FontWeight.BOLD),
+                            ft.Row([tabla_de_filas(sim.tabla()[: sim.i + 2], sim.i)], scroll=ft.ScrollMode.AUTO)]
+        page.update()
+
+    recorrido_p.on_select = cambiar_recorrido_p
+
+    pestana_pila = ft.Column([
+        ft.Text("Autómatas de pila (Práctica 6)", size=20, weight=ft.FontWeight.BOLD),
+        ft.Text("P = (Q, Σ, Γ, δ, q0, Z0, F). En «origen, lee, saca -> destino, mete» el primer símbolo de «mete» "
+                "queda en el tope; λ indica que no se lee, no se saca o no se mete nada. Σ y Γ se deducen de las "
+                "transiciones.", italic=True),
+        ft.Row([lista_pilas, ft.Button("Cargar", on_click=cargar_pila_ejemplo),
+                ft.Button("Abrir .jff de JFLAP", icon=ft.Icons.UPLOAD_FILE, on_click=abrir_pila),
+                ft.Button("Guardar .jff", icon=ft.Icons.SAVE, on_click=guardar_pila),
+                ft.Button("Ejemplo del Anexo 1", on_click=cargar_anexo)], wrap=True),
+        ft.Row([campo_q_p, campo_q0_p, campo_f_p, campo_z_p, criterio_p], wrap=True),
+        campo_delta_p,
+        ft.Row([ft.FilledButton("Aplicar definición", icon=ft.Icons.CHECK, on_click=aplicar_pila),
+                ft.Button("Reacomodar estados", icon=ft.Icons.AUTO_FIX_HIGH, on_click=reacomodar_p)], wrap=True),
+        error_p,
+        ft.Divider(),
+        ft.Text("Simulación gráfica", size=18, weight=ft.FontWeight.BOLD),
+        ft.Row([campo_cadena_p,
+                ft.Button("Reiniciar", icon=ft.Icons.RESTART_ALT, on_click=mover_p(-10 ** 6)),
+                ft.Button("Transición anterior", icon=ft.Icons.NAVIGATE_BEFORE, on_click=mover_p(-1)),
+                ft.FilledButton("Transición siguiente", icon=ft.Icons.NAVIGATE_NEXT, on_click=mover_p(1)),
+                ft.Button("Hasta el final", icon=ft.Icons.SKIP_NEXT, on_click=mover_p(10 ** 6))], wrap=True),
+        recorrido_p,
+        cinta_p, lectura_p, veredicto_p, explicacion_p,
+        ft.Row([dibujo_p, pila_p], spacing=24, vertical_alignment=ft.CrossAxisAlignment.START,
+               scroll=ft.ScrollMode.AUTO),
+        configs_p, traza_p,
+        ft.Divider(),
+        ft.Text("Definición aplicada", weight=ft.FontWeight.BOLD), resumen_p,
+    ], spacing=10)
+    fijar_pila(ejemplo_anexo1())
+
     pestanas = ft.Tabs(
-        length=9,
+        length=10,
         selected_index=0,
         content=ft.Column([
             ft.TabBar(tabs=[ft.Tab(label="1. Definir"), ft.Tab(label="2. Autómata"),
                             ft.Tab(label="3. Simular"), ft.Tab(label="4. Lenguajes"),
                             ft.Tab(label="5. Paso a paso"), ft.Tab(label="6. ER → autómata"),
                             ft.Tab(label="7. Autómata → ER"), ft.Tab(label="8. Validadores"),
-                            ft.Tab(label="9. Dibujo y simulación")]),
+                            ft.Tab(label="9. Dibujo y simulación"), ft.Tab(label="10. Autómata de pila")]),
             ft.TabBarView(controls=[
                 ft.Container(ft.Column([pestana_definir], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([vista], scroll=ft.ScrollMode.AUTO), padding=10),
@@ -1359,6 +1618,7 @@ def main(page: ft.Page):
                 ft.Container(ft.Column([pestana_afd_er], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_validadores], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_grafica], scroll=ft.ScrollMode.AUTO), padding=10),
+                ft.Container(ft.Column([pestana_pila], scroll=ft.ScrollMode.AUTO), padding=10),
             ], expand=True),
         ], expand=True),
         expand=True,

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/pila.py).-->
+<structure>
+	<!--pila: {"simbolo_inicial": "Z", "criterio": "estado-final"}-->
+	<type>pda</type>
+	<automaton>
+		<state id="0" name="q0">
+			<x>110.0</x>
+			<y>75.0</y>
+			<initial/>
+			<final/>
+		</state>
+		<transition><from>0</from><to>0</to><read>0</read><pop>Z</pop><push>AZ</push></transition>
+		<transition><from>0</from><to>0</to><read>0</read><pop>A</pop><push>AA</push></transition>
+		<transition><from>0</from><to>0</to><read>1</read><pop>A</pop><push/></transition>
+	</automaton>
+</structure>

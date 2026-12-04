@@ -1,0 +1,9 @@
+paso	estado	pendiente	pila	situacion
+0	q0	0011	Z	activa
+1	q2	0011	Z	activa
+1	q0	011	AZ	activa
+2	q0	11	AAZ	activa
+2	q2	0011	Z	rechazada
+3	q1	1	AZ	activa
+4	q1	λ	Z	activa
+5	q2	λ	Z	acepta

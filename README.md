@@ -1,4 +1,4 @@
-# Teoría de la Computación — Prácticas 2 a 5: simulador de autómatas finitos y expresiones regulares con interfaz gráfica
+# Teoría de la Computación — Prácticas 2 a 6: simulador de autómatas finitos, expresiones regulares y autómatas de pila con interfaz gráfica
 
 **Nombre completo:** Ángel Saúl Hernández Aguilar  
 **Boleta:** 2025630123  
@@ -9,6 +9,69 @@
 **Fecha de entrega de la Práctica 2:** martes 6 de octubre de 2026, según el enunciado; la confirmación entregada quedó marcada con la etiqueta `practica2` (la última de `main` antes de la Práctica 3)
 
 **Repositorio:** https://github.com/angelsaulhernandezaguilar-source/practica4-tc
+
+## Práctica 6: autómatas de pila en JFLAP y su simulación en el software
+
+La entrega es la confirmación que señala la etiqueta **`practica6`**; las Prácticas 2 a 5 quedaron fijas en
+las etiquetas `practica2`, `practica3`, `practica4` y `practica5`. El software es el de las prácticas
+anteriores, ampliado en este mismo repositorio; el dibujo reutiliza el lienzo de la Práctica 5.
+
+### Índice de documentos y evidencias
+
+| Documento | Contenido |
+|---|---|
+| [Ejercicio 1](docs/practica6/01-automatas-de-pila-jflap.md) | Los autómatas de pila de la Lista 5 (345 a 351 y 355 a 361, con las palabras de 352 a 354) en JFLAP: componentes, transiciones, diseño, cadenas que pertenecen y que no (*Multiple Run*) y el paso a paso de una cadena aceptada y una rechazada (*Step by State*), con capturas |
+| [Ejercicio 2](docs/practica6/02-simulador-de-pila.md) | El simulador de autómatas de pila: definición y dibujo, simulación gráfica (estado, transición, entrada pendiente, tope y pila), transiciones λ, no determinismo, criterios de aceptación, pruebas y comparación con JFLAP, con capturas |
+| [Bibliografía](docs/bibliografia.md) | Referencias en formato APA 7 |
+
+| Carpeta | Contenido |
+|---|---|
+| `pila/practica6/` | Los 17 autómatas de pila en `.jff` de JFLAP 7.1 (`L5-345.jff` … `L5-361c.jff`) |
+| `src/pila.py` | El autómata de pila, su `.jff`, la exploración de configuraciones y la simulación paso a paso (sin Flet) |
+| `src/visualizacion.py`, `src/app.py` | El dibujo con etiquetas de varios renglones y la pestaña **10. Autómata de pila** |
+| `tests/test_practica6.py` | 144 pruebas: operaciones de pila, transiciones λ, aceptación y rechazo, y comparación con JFLAP |
+| `evidencias/practica6/jflap/` | Por autómata: el diagrama, *Multiple Run* (`multiple.png`, `resultado.tsv`) y *Step by State* (`paso-*.png`, `paso-*.tsv`) |
+| `evidencias/practica6/app/` | Capturas del simulador en funcionamiento |
+| `evidencias/practica6/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
+| `herramientas/` | `practica6_catalogo.py` (define los autómatas y escribe los `.jff`), `JflapPila.java` y `practica6_jflap.py` (capturas de JFLAP), `practica6_documentos.py` (documento del Ejercicio 1), `capturas_p6.py` (capturas del simulador) |
+
+### Uso de las funciones nuevas
+
+1. Abra el simulador (`python src/app.py`, ver [Cómo se ejecuta](#cómo-se-ejecuta)) y vaya a la pestaña
+   **10. Autómata de pila**. Aparece el autómata del Anexo 1 del enunciado.
+2. **Definir**: escriba los estados (o déjelos vacíos para tomarlos de las transiciones), el estado inicial,
+   los estados finales, el símbolo inicial de la pila y el criterio de aceptación (por estado final o por pila
+   vacía). Las transiciones van una por línea: `origen, lee, saca -> destino, mete`, con `λ` para lo vacío; el
+   primer símbolo de `mete` queda en el tope. Pulse *Aplicar definición*.
+   O bien cargue uno de la lista *Autómatas de pila del repositorio*, o abra un `.jff` de JFLAP. *Guardar .jff*
+   exporta el autómata actual.
+3. **Dibujo**: cada flecha lleva un renglón `lee, saca / mete` por transición. Los estados se arrastran con
+   el ratón; *Reacomodar estados* vuelve a las posiciones calculadas.
+4. **Simular**: escriba la cadena y use *Transición siguiente* y *Transición anterior* (o *Reiniciar* y
+   *Hasta el final*). En cada paso se resaltan el estado y la transición, y se muestran la entrada pendiente,
+   el tope y la pila completa. Si hay varias transiciones aplicables, la tabla lista todas las configuraciones
+   del paso y *Recorrido que se sigue* permite elegir otro recorrido. Al terminar aparece ACEPTADA o RECHAZADA.
+5. Desde Python, sin interfaz (con `PYTHONPATH=src`):
+
+   ```python
+   from pila import SimulacionDePila, cargar
+   p = cargar("pila/practica6/L5-346.jff")
+   print(p.resumen(), p.acepta("aabbcc"), p.acepta("aaabbc"))
+   s = SimulacionDePila(p, "aabbcc")
+   for fila in s.tabla():                 # paso, estado, entrada pendiente, pila y operación
+       print(fila)
+   print(s.acepta, len(s.finales))        # veredicto y número de recorridos distintos
+   ```
+
+### Ejecución de las pruebas
+
+`pytest -q` ejecuta todas las pruebas del repositorio (3804); solo las de esta práctica:
+`pytest -q tests/test_practica6.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
+(también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
+
+Regenerar el Ejercicio 1 (requiere Java y JFLAP 7.1): `set JFLAP_JAR=C:\ruta\JFLAP7.1.jar`,
+`python herramientas/practica6_jflap.py` y `python herramientas/practica6_documentos.py` (con
+`PYTHONPATH=src`). Las capturas del simulador se regeneran con `herramientas/capturas_p6.py`.
 
 ## Práctica 5: formas normales con JFLAP y visualización de autómatas en el software
 
