@@ -69,7 +69,7 @@ anteriores, ampliado en este mismo repositorio; el dibujo reutiliza el lienzo de
 `pytest -q tests/test_practica6.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
 (también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
 
-Regenerar el Ejercicio 1 (requiere Java y JFLAP 7.1): `set JFLAP_JAR=C:uta\JFLAP7.1.jar`,
+Regenerar el Ejercicio 1 (requiere Java y JFLAP 7.1): `set JFLAP_JAR=C:\ruta\JFLAP7.1.jar`,
 `python herramientas/practica6_jflap.py` y `python herramientas/practica6_documentos.py` (con
 `PYTHONPATH=src`). Las capturas del simulador se regeneran con `herramientas/capturas_p6.py`.
 
