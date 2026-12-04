@@ -203,6 +203,7 @@ class Arco:
     etiqueta_en: tuple
     desvio: float = 0.0
     resaltado: bool = False
+    renglones: list | None = None  # [(texto, resaltado)] cuando la etiqueta va en varios renglones (Práctica 6)
 
     @property
     def etiqueta(self) -> str:
@@ -377,6 +378,60 @@ def _escena(aut: Automata, pos, activos, usadas) -> Escena:
     xs = [n.x for n in nodos] + [c for a in arcos for c in (a.etiqueta_en[0], (a.control or a.fin)[0])]
     ys = [n.y for n in nodos] + [c for a in arcos for c in (a.etiqueta_en[1], (a.control or a.fin)[1])]
     return Escena(nodos, arcos, max(xs, default=0) + MARGEN, max(ys, default=0) + MARGEN, pos)
+
+
+# ----------------------------------------------------------------------
+# 2 bis. Etiquetas largas en renglones (Práctica 6: autómatas de pila)
+# ----------------------------------------------------------------------
+
+ALTO_RENGLON = 14.0   # separación entre dos renglones de una etiqueta
+ANCHO_LETRA = 6.4     # ancho aproximado de un carácter de la etiqueta
+ESCALA_ROTULADA = (1.45, 1.3)  # cuánto se separan los estados cuando las etiquetas son largas
+
+
+def posiciones_rotuladas(aut: Automata) -> dict[str, tuple[float, float]]:
+    """Las posiciones de ``calcular_posiciones`` con más separación, para que quepan etiquetas largas."""
+    ex, ey = ESCALA_ROTULADA
+    x0, y0 = MARGEN + 35, MARGEN
+    return {q: (x0 + (x - x0) * ex, y0 + (y - y0) * ey) for q, (x, y) in calcular_posiciones(aut).items()}
+
+
+def construir_escena_rotulada(aut: Automata, pos: dict | None = None, activos=frozenset(), usadas=()) -> Escena:
+    """Como ``construir_escena``, pero cada símbolo de una flecha ocupa un renglón de su etiqueta.
+
+    Se usa con el «esqueleto» de un autómata de pila, cuyos símbolos son las
+    etiquetas «lee, saca / mete». ``usadas`` son (origen, etiqueta, destino):
+    se resalta la flecha y, dentro de su etiqueta, solo el renglón usado. El
+    centro de la etiqueta se aleja de la flecha lo necesario para que el
+    bloque de renglones no la tape.
+    """
+    pos = dict(pos) if pos else posiciones_rotuladas(aut)
+    for q, xy in posiciones_rotuladas(aut).items():
+        pos.setdefault(q, xy)
+    for _ in range(2):
+        escena = construir_escena(aut, pos, activos, usadas)
+        pos = dict(escena.posiciones)
+        marcadas = set(usadas)
+        izquierda = arriba = 4.0
+        for arco in escena.arcos:
+            arco.renglones = [(s, (arco.origen, s, arco.destino) in marcadas) for s in arco.simbolos]
+            medio_ancho = max(len(s) for s in arco.simbolos) * ANCHO_LETRA / 2
+            medio_alto = len(arco.simbolos) * ALTO_RENGLON / 2
+            base = pos[arco.origen] if arco.tipo == "lazo" else arco.punto(0.5)
+            dx, dy = arco.etiqueta_en[0] - base[0], arco.etiqueta_en[1] - base[1]
+            largo = math.hypot(dx, dy) or 1.0
+            ux, uy = dx / largo, dy / largo
+            arco.etiqueta_en = (arco.etiqueta_en[0] + ux * abs(ux) * medio_ancho,
+                                arco.etiqueta_en[1] + uy * abs(uy) * max(0.0, medio_alto - ALTO_RENGLON / 2))
+            izquierda = min(izquierda, arco.etiqueta_en[0] - medio_ancho)
+            arriba = min(arriba, arco.etiqueta_en[1] - medio_alto)
+            escena.ancho = max(escena.ancho, arco.etiqueta_en[0] + medio_ancho + MARGEN / 2)
+            escena.alto = max(escena.alto, arco.etiqueta_en[1] + medio_alto + MARGEN / 2)
+        if izquierda >= 4.0 and arriba >= 4.0:
+            break
+        # Alguna etiqueta se saldría por arriba o por la izquierda: se desplaza todo el dibujo.
+        pos = {q: (x + 4.0 - izquierda, y + 4.0 - arriba) for q, (x, y) in pos.items()}
+    return escena
 
 
 # ----------------------------------------------------------------------
