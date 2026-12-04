@@ -1,0 +1,10 @@
+cadena	JFLAP
+abb	Accept
+ababbba	Accept
+abababbbaba	Accept
+λ	Reject
+ab	Reject
+abbb	Reject
+ababb	Reject
+abbba	Reject
+ababbbaba	Reject

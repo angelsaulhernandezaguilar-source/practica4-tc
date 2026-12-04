@@ -1,0 +1,4 @@
+paso	estado	pendiente	pila	situacion
+0	q0	011	Z	activa
+1	q0	11	AZ	activa
+2	q0	1	Z	activa

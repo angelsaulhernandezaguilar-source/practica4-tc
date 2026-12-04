@@ -1,0 +1,12 @@
+cadena	JFLAP
+λ	Accept
+01	Accept
+0011	Accept
+000111	Accept
+0	Reject
+1	Reject
+10	Reject
+001	Reject
+011	Reject
+00111	Reject
+0101	Reject

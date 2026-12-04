@@ -1,0 +1,7 @@
+paso	estado	pendiente	pila	situacion
+0	i	1011	Z	activa
+1	A	1011	ZX	activa
+2	A	011	11X	activa
+3	A	11	01X	activa
+4	A	1	11X	activa
+5	A	λ	1X	activa

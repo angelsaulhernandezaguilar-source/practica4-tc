@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/pila.py).-->
+<structure>
+	<!--pila: {"simbolo_inicial": "Z", "criterio": "estado-final"}-->
+	<type>pda</type>
+	<automaton>
+		<state id="0" name="q0">
+			<x>110.0</x>
+			<y>143.25</y>
+			<initial/>
+		</state>
+		<state id="1" name="q1">
+			<x>327.5</x>
+			<y>143.25</y>
+		</state>
+		<state id="2" name="q2">
+			<x>545.0</x>
+			<y>143.25</y>
+		</state>
+		<state id="3" name="q3">
+			<x>762.5</x>
+			<y>75.0</y>
+		</state>
+		<state id="4" name="q4">
+			<x>762.5</x>
+			<y>211.5</y>
+		</state>
+		<state id="5" name="q5">
+			<x>980.0</x>
+			<y>75.0</y>
+		</state>
+		<state id="6" name="q6">
+			<x>980.0</x>
+			<y>211.5</y>
+			<final/>
+		</state>
+		<transition><from>0</from><to>1</to><read>a</read><pop>Z</pop><push>Z</push></transition>
+		<transition><from>1</from><to>2</to><read>b</read><pop>Z</pop><push>Z</push></transition>
+		<transition><from>2</from><to>3</to><read>a</read><pop/><push>A</push></transition>
+		<transition><from>3</from><to>2</to><read>b</read><pop/><push/></transition>
+		<transition><from>2</from><to>4</to><read>b</read><pop/><push/></transition>
+		<transition><from>4</from><to>5</to><read>b</read><pop>A</pop><push/></transition>
+		<transition><from>5</from><to>4</to><read>a</read><pop/><push/></transition>
+		<transition><from>4</from><to>6</to><read/><pop>Z</pop><push>Z</push></transition>
+	</automaton>
+</structure>
