@@ -1,0 +1,17 @@
+gramatica	S→0S1 S→E E→1E0 E→S E→λ
+cadena	λ	Accept	3
+cadena	01	Accept	6
+cadena	10	Accept	6
+cadena	0011	Accept	8
+cadena	0101	Accept	9
+cadena	1010	Accept	9
+cadena	1100	Accept	8
+cadena	011001	Accept	11
+cadena	0	Reject	3
+cadena	1	Reject	3
+cadena	00	Reject	3
+cadena	11	Reject	3
+cadena	010	Reject	3
+cadena	0110	Reject	3
+cadena	1001	Reject	3
+cadena	0100	Reject	3

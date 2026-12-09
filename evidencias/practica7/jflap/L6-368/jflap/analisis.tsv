@@ -1,0 +1,15 @@
+gramatica	S→FJ S→ED A→0 B→1 C→0 D→λ B→0CQ B→0GA A→1QB Q→1AA G→0 J→λ E→0IQ I→λ H→λ F→1HC E→1HG
+cadena	10	Accept	15
+cadena	0100	Accept	25
+cadena	01011001	Accept	150
+cadena	01110010	Accept	192
+cadena	λ	Reject	0
+cadena	0	Reject	5
+cadena	1	Reject	5
+cadena	01	Reject	9
+cadena	00	Reject	9
+cadena	100	Reject	19
+cadena	0101	Reject	19
+cadena	0110	Reject	19
+cadena	1010	Reject	19
+cadena	010	Reject	9

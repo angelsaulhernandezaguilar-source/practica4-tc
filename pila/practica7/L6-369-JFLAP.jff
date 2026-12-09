@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--Creado con practica2-tc (src/pila.py).-->
+<structure>
+	<!--pila: {"simbolo_inicial": "Z", "criterio": "estado-final"}-->
+	<type>pda</type>
+	<automaton>
+		<state id="0" name="A">
+			<x>327.5</x>
+			<y>279.75</y>
+		</state>
+		<state id="1" name="B">
+			<x>545.0</x>
+			<y>75.0</y>
+		</state>
+		<state id="2" name="i1">
+			<x>110.0</x>
+			<y>279.75</y>
+			<initial/>
+		</state>
+		<state id="3" name="m1">
+			<x>545.0</x>
+			<y>211.5</y>
+		</state>
+		<state id="4" name="m2">
+			<x>545.0</x>
+			<y>348.0</y>
+		</state>
+		<state id="5" name="m3">
+			<x>762.5</x>
+			<y>211.5</y>
+		</state>
+		<state id="6" name="m4">
+			<x>762.5</x>
+			<y>348.0</y>
+		</state>
+		<state id="7" name="f1">
+			<x>545.0</x>
+			<y>484.5</y>
+			<final/>
+		</state>
+		<transition><from>2</from><to>0</to><read/><pop>Z</pop><push>XZ</push></transition>
+		<transition><from>0</from><to>3</to><read>0</read><pop>X</pop><push>D0</push></transition>
+		<transition><from>3</from><to>0</to><read/><pop>D</pop><push/></transition>
+		<transition><from>0</from><to>4</to><read>1</read><pop>X</pop><push>D1</push></transition>
+		<transition><from>4</from><to>0</to><read/><pop>D</pop><push/></transition>
+		<transition><from>0</from><to>0</to><read>1</read><pop>1</pop><push/></transition>
+		<transition><from>0</from><to>0</to><read>0</read><pop>0</pop><push/></transition>
+		<transition><from>0</from><to>1</to><read>1</read><pop>0</pop><push>00</push></transition>
+		<transition><from>0</from><to>1</to><read>0</read><pop>1</pop><push>11</push></transition>
+		<transition><from>1</from><to>5</to><read>1</read><pop>0</pop><push>D1</push></transition>
+		<transition><from>5</from><to>1</to><read/><pop>D</pop><push/></transition>
+		<transition><from>1</from><to>6</to><read>0</read><pop>1</pop><push>D0</push></transition>
+		<transition><from>6</from><to>1</to><read/><pop>D</pop><push/></transition>
+		<transition><from>1</from><to>0</to><read>1</read><pop>1</pop><push>11</push></transition>
+		<transition><from>1</from><to>0</to><read>0</read><pop>0</pop><push>00</push></transition>
+		<transition><from>0</from><to>7</to><read/><pop>Z</pop><push/></transition>
+		<transition><from>1</from><to>7</to><read/><pop>Z</pop><push/></transition>
+	</automaton>
+</structure>

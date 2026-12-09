@@ -1,0 +1,17 @@
+gramatica	S→DJ A→1 B→0 C→1EF E→λ D→1HA J→λ H→λ F→0GC I→λ D→0IB B→1CB A→0FA G→λ F→1AA C→0BB
+cadena	00	Accept	11
+cadena	11	Accept	11
+cadena	010000	Accept	49
+cadena	101111	Accept	49
+cadena	0111110	Accept	158
+cadena	1000001	Accept	158
+cadena	λ	Reject	0
+cadena	0	Reject	3
+cadena	1	Reject	3
+cadena	01	Reject	7
+cadena	10	Reject	7
+cadena	000	Reject	11
+cadena	0100	Reject	17
+cadena	0101	Reject	14
+cadena	1111	Reject	11
+cadena	01000	Reject	17

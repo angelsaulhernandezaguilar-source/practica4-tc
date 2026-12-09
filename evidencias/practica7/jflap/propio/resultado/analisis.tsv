@@ -1,0 +1,16 @@
+gramatica	S→aAS S→bBS A→aAA B→bBB A→b B→a S→λ
+cadena	λ	Accept	2
+cadena	ab	Accept	6
+cadena	ba	Accept	6
+cadena	abba	Accept	16
+cadena	baab	Accept	15
+cadena	aabbab	Accept	50
+cadena	bbaaba	Accept	54
+cadena	a	Reject	2
+cadena	b	Reject	2
+cadena	aa	Reject	4
+cadena	aab	Reject	4
+cadena	abb	Reject	6
+cadena	aba	Reject	6
+cadena	ababa	Reject	17
+cadena	bbbaa	Reject	13

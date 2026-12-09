@@ -1,0 +1,16 @@
+gramatica	S→aEE E→aE E→bE E→a
+cadena	aaa	Accept	5
+cadena	abaa	Accept	10
+cadena	aaba	Accept	11
+cadena	aaaa	Accept	11
+cadena	ababa	Accept	18
+cadena	abbaa	Accept	19
+cadena	λ	Reject	0
+cadena	a	Reject	1
+cadena	b	Reject	1
+cadena	aa	Reject	1
+cadena	ab	Reject	1
+cadena	aab	Reject	3
+cadena	aba	Reject	3
+cadena	baa	Reject	1
+cadena	abab	Reject	6

@@ -1,0 +1,2 @@
+producciones	(q1Zq2)→λ (q0Aq0)→a(q0Aq0)(q0Aq0) (q0Aq0)→a(q0Aq1)(q1Aq0) (q0Aq0)→a(q0Aq2)(q2Aq0) (q0Aq1)→a(q0Aq0)(q0Aq1) (q0Aq1)→a(q0Aq1)(q1Aq1) (q0Aq1)→a(q0Aq2)(q2Aq1) (q0Aq2)→a(q0Aq0)(q0Aq2) (q0Aq2)→a(q0Aq1)(q1Aq2) (q0Aq2)→a(q0Aq2)(q2Aq2) (q0Zq0)→a(q0Aq0)(q0Zq0) (q0Zq0)→a(q0Aq1)(q1Zq0) (q0Zq0)→a(q0Aq2)(q2Zq0) (q0Zq1)→a(q0Aq0)(q0Zq1) (q0Zq1)→a(q0Aq1)(q1Zq1) (q0Zq1)→a(q0Aq2)(q2Zq1) (q0Zq2)→a(q0Aq0)(q0Zq2) (q0Zq2)→a(q0Aq1)(q1Zq2) (q0Zq2)→a(q0Aq2)(q2Zq2) (q1Aq1)→b (q0Aq1)→b (q0Zq2)→λ
+gramatica	S→aCA S→λ C→b G→b C→aCG A→λ

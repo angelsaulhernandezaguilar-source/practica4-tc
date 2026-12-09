@@ -50,6 +50,8 @@ public class JflapPila {
     static final int ANCHO = 1000, ALTO = 640;
     static final double ESCALA = 0.6;
     static volatile String criterio = "Final State";
+    /** Configuraciones a partir de las cuales se deja de continuar (-Dtope=N); sin límite si no se indica. */
+    static final int TOPE = Integer.getInteger("tope", Integer.MAX_VALUE);
 
     static <T> void buscar(Container c, Class<T> tipo, List<T> encontrados) {
         for (Component h : c.getComponents()) {
@@ -100,6 +102,16 @@ public class JflapPila {
         return cadena.isEmpty() ? "λ" : cadena;
     }
 
+    /** El número de configuraciones que anuncia el diálogo «… configurations have been generated». */
+    static int generadas(Container c) {
+        for (JLabel l : todos(c, JLabel.class)) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+) configurations").matcher(
+                    l.getText() == null ? "" : l.getText());
+            if (m.find()) return Integer.parseInt(m.group(1));
+        }
+        return 0;
+    }
+
     /** Responde los diálogos que JFLAP abre al simular un autómata de pila. */
     static void atenderDialogos() {
         Thread hilo = new Thread(() -> {
@@ -123,7 +135,9 @@ public class JflapPila {
                             });
                         } else if (boton(c, "Yes") != null && todos(c, JTextField.class).isEmpty()) {
                             // «… configurations have been generated. Should we continue?»
-                            AbstractButton si = boton(c, "Yes");
+                            // Se continúa hasta TOPE configuraciones; después se responde No (Práctica 7:
+                            // un autómata con un ciclo λ que hace crecer la pila no termina nunca).
+                            AbstractButton si = boton(c, generadas(c) >= TOPE && boton(c, "No") != null ? "No" : "Yes");
                             SwingUtilities.invokeAndWait(si::doClick);
                         }
                     }

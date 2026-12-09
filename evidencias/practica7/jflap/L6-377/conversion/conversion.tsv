@@ -1,0 +1,15 @@
+transicion	q1	a	a	λ	q1
+transicion	q1	b	b	λ	q1
+transicion	q1	c	c	λ	q1
+transicion	q1	d	d	λ	q1
+transicion	q1	λ	B	c	q1
+transicion	q1	λ	S	aSB	q1
+transicion	q1	λ	A	b	q1
+transicion	q0	λ	Z	SZ	q1
+transicion	q1	λ	S	bA	q1
+transicion	q1	λ	S	b	q1
+transicion	q1	λ	Z	λ	q2
+transicion	q1	λ	S	d	q1
+transicion	q1	λ	A	bA	q1
+final	q2
+inicial	q0
