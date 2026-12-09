@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="502" height="234" viewBox="0 0 502 234" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<circle cx="110.0" cy="66.0" r="14.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="119.0,76.7 124.2,67.1 129.4,73.3" fill="#455A64"/>
+<text x="110.0" y="15.0" font-size="12" text-anchor="middle" fill="#C62828"><tspan font-weight="bold">1:</tspan> 0, Z / 0</text>
+<text x="110.0" y="29.0" font-size="12" text-anchor="middle" fill="#1565C0"><tspan font-weight="bold">2:</tspan> 1, Z / 1</text>
+<text x="110.0" y="43.0" font-size="12" text-anchor="middle" fill="#2E7D32"><tspan font-weight="bold">3:</tspan> 0, 1 / λ</text>
+<path d="M 131.0 87.4 Q 218.8 39.0 306.5 87.4" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="306.5,87.4 295.6,86.0 299.5,78.9" fill="#455A64"/>
+<text x="218.8" y="46.0" font-size="12" text-anchor="middle" fill="#EF6C00"><tspan font-weight="bold">4:</tspan> 1, 0 / 00</text>
+<text x="218.8" y="60.0" font-size="12" text-anchor="middle" fill="#6A1B9A"><tspan font-weight="bold">5:</tspan> 0, 1 / λ</text>
+<path d="M 306.5 110.6 Q 218.8 159.0 131.0 110.6" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="131.0,110.6 141.9,112.0 138.0,119.1" fill="#455A64"/>
+<text x="218.8" y="146.0" font-size="12" text-anchor="middle" fill="#827717"><tspan font-weight="bold">8:</tspan> 0, 1 / 10</text>
+<text x="218.8" y="160.0" font-size="12" text-anchor="middle" fill="#4E342E"><tspan font-weight="bold">9:</tspan> 1, 0 / 01</text>
+<circle cx="360.5" cy="99.0" r="14.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="349.8,108.0 359.4,113.2 353.2,118.4" fill="#455A64"/>
+<text x="425.9" y="96.0" font-size="12" text-anchor="middle" fill="#00838F"><tspan font-weight="bold">6:</tspan> 0, 0 / λ</text>
+<text x="425.9" y="110.0" font-size="12" text-anchor="middle" fill="#AD1457"><tspan font-weight="bold">7:</tspan> 1, 1 / λ</text>
+<circle cx="110.0" cy="99.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<line x1="56.0" y1="99.0" x2="86.0" y2="99.0" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="86.0,99.0 75.8,103.1 75.8,94.9" fill="#455A64"/>
+<text x="110.0" y="103.0" font-size="12" font-weight="bold" text-anchor="middle">A</text>
+<circle cx="327.5" cy="99.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<text x="327.5" y="103.0" font-size="12" font-weight="bold" text-anchor="middle">B</text>
+</svg>

@@ -1,4 +1,4 @@
-# Teoría de la Computación — Prácticas 2 a 6: simulador de autómatas finitos, expresiones regulares y autómatas de pila con interfaz gráfica
+# Teoría de la Computación — Prácticas 2 a 7: simulador de autómatas finitos, expresiones regulares, autómatas de pila y gramáticas con interfaz gráfica
 
 **Nombre completo:** Ángel Saúl Hernández Aguilar  
 **Boleta:** 2025630123  
@@ -9,6 +9,80 @@
 **Fecha de entrega de la Práctica 2:** martes 6 de octubre de 2026, según el enunciado; la confirmación entregada quedó marcada con la etiqueta `practica2` (la última de `main` antes de la Práctica 3)
 
 **Repositorio:** https://github.com/angelsaulhernandezaguilar-source/practica4-tc
+
+## Práctica 7: equivalencia entre gramáticas independientes del contexto y autómatas de pila
+
+La entrega es la confirmación que señala la etiqueta **`practica7`**; las Prácticas 2 a 6 quedaron fijas en
+las etiquetas `practica2` a `practica6`. El software es el de las prácticas anteriores, ampliado en este mismo
+repositorio: reutiliza el lienzo de la Práctica 5 y el simulador de autómatas de pila de la Práctica 6.
+
+### Índice de documentos y evidencias
+
+| Documento | Contenido |
+|---|---|
+| [Ejercicio 1](docs/practica7/01-conversiones-jflap.md) | Las dos conversiones paso a paso, con las transiciones numeradas y coloreadas: de autómata de pila a gramática (ejemplo de clase, reactivos 368 y 369 de la Lista 6 y un autómata propio para el puntaje adicional) y de gramática a autómata de pila (ejemplo de clase y reactivos 377 a 380). Justificación de que el lenguaje se conserva, comprobación con el menú *Convert* de JFLAP, pruebas de equivalencia con las mismas cadenas, una derivación y el recorrido de una cadena aceptada, conclusiones y referencias |
+| [Ejercicio 2](docs/practica7/02-software.md) | La pestaña nueva del software: introducir la gramática, convertirla en autómata de pila con la correspondencia producción–transición, procesar la misma cadena con el analizador y con el simulador de pila, el reporte (acepta, rechaza, inconcluso), las pruebas y la conversión inversa del puntaje adicional, con capturas |
+| [Bibliografía](docs/bibliografia.md) | Referencias en formato APA 7 |
+
+| Carpeta | Contenido |
+|---|---|
+| `pila/practica7/` | Autómatas de pila en `.jff`: los de partida (`clase`, `L6-368`, `L6-369`, `propio`), los obtenidos de cada gramática (`*-ADP`), los normalizados para JFLAP (`*-JFLAP`) y, en `jflap/`, los que exporta JFLAP |
+| `gramaticas/practica7/` | Gramáticas en `.jff`: las de partida (`L6-377` … `L6-380`), las obtenidas de cada autómata (`*-GIC`) y, en `jflap/`, las que exporta JFLAP |
+| `src/equivalencia.py` | Lectura de la gramática, analizador con derivación, conversión de gramática a autómata de pila, conversión inversa por tripletas y reporte de comparación (sin Flet) |
+| `src/pila.py`, `src/app.py` | La conversión de estado final a pila vacía y la pestaña **11. GIC ↔ autómata de pila** |
+| `tests/test_practica7.py` | 103 pruebas: conversión, analizador, aceptación, rechazo, `λ`, inconcluso, discrepancia y comparación con JFLAP |
+| `evidencias/practica7/jflap/` | Por caso: las capturas del menú *Convert* de JFLAP (`conversion/`) y las pruebas del modelo de partida, del resultado y de lo que exporta JFLAP (*Multiple Run*, *Step by State* y analizador por fuerza bruta) |
+| `evidencias/practica7/app/` | Capturas del software en funcionamiento |
+| `evidencias/practica7/ci/` | La integración continua de la entrega (Python 3.11, 3.12 y 3.13) |
+| `docs/practica7/img/` | Los diagramas con las transiciones numeradas y coloreadas |
+| `herramientas/` | `practica7_catalogo.py` (define los casos y escribe los `.jff`), `JflapEquivalencia.java` y `practica7_jflap.py` (conversiones y pruebas en JFLAP), `practica7_documentos.py` (documento y diagramas del Ejercicio 1), `capturas_p7.py` (capturas del software) |
+
+Las listas de ejercicios correspondientes se entregan por separado, como pide el enunciado; aquí están
+resueltos, con JFLAP, los reactivos de la Lista 6 que la práctica señala (368, 369 y 377 a 380).
+
+### Uso de las funciones nuevas
+
+1. Abra el simulador (`python src/app.py`, ver [Cómo se ejecuta](#cómo-se-ejecuta)) y vaya a la pestaña
+   **11. GIC ↔ autómata de pila**.
+2. **Gramática**: escríbala una variable por renglón, `A -> α | β`, con `λ` para el lado derecho vacío. Las
+   mayúsculas son variables, lo demás son terminales y la primera variable es la inicial. Cada lado izquierdo
+   debe ser una sola variable. También puede cargar una de la lista *Gramáticas del repositorio*.
+3. **Convertir a autómata de pila**: muestra la transición inicial, una transición λ por cada producción, las
+   transiciones de lectura y la salida, cada una con su número y su color, el criterio de aceptación y el
+   dibujo del autómata.
+4. **La misma cadena en los dos modelos**: escriba la cadena y pulse *Procesar la cadena*. Verá el resultado
+   del analizador de la gramática con una derivación, y el del simulador de pila con su recorrido. *Simular
+   paso a paso en la pestaña 10* lleva el autómata y la cadena al simulador de la Práctica 6, donde *Transición
+   siguiente* y *Transición anterior* muestran el estado, la entrada pendiente, el tope y la pila.
+5. **Reporte**: escriba varias cadenas separadas por comas o renglones y pulse *Generar reporte*. Cada modelo
+   da **acepta**, **rechaza** o **inconcluso** (si la exploración llega al *Límite de configuraciones*), y cada
+   cadena queda como «coinciden», «DISCREPANCIA» o «sin comparar». *Guardar reporte (.md)* lo exporta.
+   Con *Autómata con el que se compara la gramática* se puede comparar contra el autómata de la pestaña 10.
+6. **Conversión inversa** (puntaje adicional): defina o cargue un autómata de pila en la pestaña 10 y pulse
+   *Convertir el autómata de la pestaña 10 en gramática*. Se muestran las producciones que aporta cada
+   transición, cómo se trató el criterio de aceptación y la gramática simplificada.
+7. Desde Python, sin interfaz (con `PYTHONPATH=src`):
+
+   ```python
+   from equivalencia import analizar, comparar, gramatica_a_pila, leer_gramatica, pila_a_gramatica
+   from pila import cargar
+   g = leer_gramatica("S -> aSb | λ")
+   c = gramatica_a_pila(g)
+   print(c.automata.resumen(), analizar(g, "aabb").texto())
+   r = comparar({"Gramática": g, "Autómata de pila": c.automata}, ["", "ab", "aabb", "abab"])
+   print(r.tabla(), r.conclusion())
+   print(pila_a_gramatica(cargar("pila/practica7/L6-368.jff")).gramatica)
+   ```
+
+### Ejecución de las pruebas
+
+`pytest -q` ejecuta todas las pruebas del repositorio (3907); solo las de esta práctica:
+`pytest -q tests/test_practica7.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
+(también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
+
+Regenerar el Ejercicio 1 (requiere Java y JFLAP 7.1): `set JFLAP_JAR=C:\ruta\JFLAP7.1.jar`,
+`python herramientas/practica7_jflap.py` y `python herramientas/practica7_documentos.py` (con
+`PYTHONPATH=src`). Las capturas del software se regeneran con `herramientas/capturas_p7.py`.
 
 ## Práctica 6: autómatas de pila en JFLAP y su simulación en el software
 
@@ -65,7 +139,7 @@ anteriores, ampliado en este mismo repositorio; el dibujo reutiliza el lienzo de
 
 ### Ejecución de las pruebas
 
-`pytest -q` ejecuta todas las pruebas del repositorio (3804); solo las de esta práctica:
+`pytest -q` ejecuta todas las pruebas del repositorio; solo las de esta práctica:
 `pytest -q tests/test_practica6.py`. Con Docker: `docker compose run --rm py312 pytest -q` desde `entorno/`
 (también `py311` y `py313`). La integración continua las ejecuta con las tres versiones en cada *Pull Request*.
 
