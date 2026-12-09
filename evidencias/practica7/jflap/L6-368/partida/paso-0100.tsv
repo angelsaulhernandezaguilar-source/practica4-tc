@@ -1,0 +1,6 @@
+paso	estado	pendiente	pila	situacion
+0	A	0100	Z	activa
+1	A	100	0	activa
+2	B	00	00	activa
+3	B	0	0	activa
+4	B	λ	λ	acepta

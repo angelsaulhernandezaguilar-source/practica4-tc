@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="286" viewBox="0 0 620 286" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<line x1="134.0" y1="211.0" x2="303.5" y2="211.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="303.5,211.0 293.3,215.1 293.3,206.9" fill="#455A64"/>
+<text x="218.8" y="202.0" font-size="12" text-anchor="middle" fill="#C62828"><tspan font-weight="bold">1:</tspan> λ, Z / SZ</text>
+<circle cx="327.5" cy="178.0" r="14.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="336.5,188.7 341.7,179.1 346.9,185.3" fill="#455A64"/>
+<text x="327.5" y="15.0" font-size="12" text-anchor="middle" fill="#1565C0"><tspan font-weight="bold">2:</tspan> λ, S / aSB</text>
+<text x="327.5" y="29.0" font-size="12" text-anchor="middle" fill="#2E7D32"><tspan font-weight="bold">3:</tspan> λ, S / bA</text>
+<text x="327.5" y="43.0" font-size="12" text-anchor="middle" fill="#EF6C00"><tspan font-weight="bold">4:</tspan> λ, S / b</text>
+<text x="327.5" y="57.0" font-size="12" text-anchor="middle" fill="#6A1B9A"><tspan font-weight="bold">5:</tspan> λ, S / d</text>
+<text x="327.5" y="71.0" font-size="12" text-anchor="middle" fill="#00838F"><tspan font-weight="bold">6:</tspan> λ, A / bA</text>
+<text x="327.5" y="85.0" font-size="12" text-anchor="middle" fill="#AD1457"><tspan font-weight="bold">7:</tspan> λ, A / b</text>
+<text x="327.5" y="99.0" font-size="12" text-anchor="middle" fill="#827717"><tspan font-weight="bold">8:</tspan> λ, B / c</text>
+<text x="327.5" y="113.0" font-size="12" text-anchor="middle" fill="#4E342E"><tspan font-weight="bold">9:</tspan> a, a / λ</text>
+<text x="327.5" y="127.0" font-size="12" text-anchor="middle" fill="#283593"><tspan font-weight="bold">10:</tspan> b, b / λ</text>
+<text x="327.5" y="141.0" font-size="12" text-anchor="middle" fill="#00695C"><tspan font-weight="bold">11:</tspan> d, d / λ</text>
+<text x="327.5" y="155.0" font-size="12" text-anchor="middle" fill="#D84315"><tspan font-weight="bold">12:</tspan> c, c / λ</text>
+<line x1="351.5" y1="211.0" x2="521.0" y2="211.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="521.0,211.0 510.8,215.1 510.8,206.9" fill="#455A64"/>
+<text x="436.2" y="202.0" font-size="12" text-anchor="middle" fill="#37474F"><tspan font-weight="bold">13:</tspan> λ, Z / λ</text>
+<circle cx="110.0" cy="211.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<line x1="56.0" y1="211.0" x2="86.0" y2="211.0" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="86.0,211.0 75.8,215.1 75.8,206.9" fill="#455A64"/>
+<text x="110.0" y="215.0" font-size="12" font-weight="bold" text-anchor="middle">q0</text>
+<circle cx="327.5" cy="211.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<text x="327.5" y="215.0" font-size="12" font-weight="bold" text-anchor="middle">q1</text>
+<circle cx="545.0" cy="211.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<circle cx="545.0" cy="211.0" r="19.5" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<text x="545.0" y="215.0" font-size="12" font-weight="bold" text-anchor="middle">q2</text>
+</svg>

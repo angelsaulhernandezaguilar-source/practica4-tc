@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.--><structure>&#13;
+	<type>grammar</type>&#13;
+	<!--The list of productions.-->&#13;
+	<production>&#13;
+		<left>S</left>&#13;
+		<right>aCA</right>&#13;
+	</production>&#13;
+	<production>&#13;
+		<left>S</left>&#13;
+		<right/>&#13;
+	</production>&#13;
+	<production>&#13;
+		<left>C</left>&#13;
+		<right>b</right>&#13;
+	</production>&#13;
+	<production>&#13;
+		<left>G</left>&#13;
+		<right>b</right>&#13;
+	</production>&#13;
+	<production>&#13;
+		<left>C</left>&#13;
+		<right>aCG</right>&#13;
+	</production>&#13;
+	<production>&#13;
+		<left>A</left>&#13;
+		<right/>&#13;
+	</production>&#13;
+</structure>

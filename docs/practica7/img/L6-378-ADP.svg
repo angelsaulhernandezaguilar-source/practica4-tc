@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="230" viewBox="0 0 620 230" font-family="Arial, Helvetica, sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<line x1="134.0" y1="155.0" x2="303.5" y2="155.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="303.5,155.0 293.3,159.1 293.3,150.9" fill="#455A64"/>
+<text x="218.8" y="146.0" font-size="12" text-anchor="middle" fill="#C62828"><tspan font-weight="bold">1:</tspan> λ, Z / SZ</text>
+<circle cx="327.5" cy="122.0" r="14.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="336.5,132.7 341.7,123.1 346.9,129.3" fill="#455A64"/>
+<text x="327.5" y="15.0" font-size="12" text-anchor="middle" fill="#1565C0"><tspan font-weight="bold">2:</tspan> λ, S / 0S1</text>
+<text x="327.5" y="29.0" font-size="12" text-anchor="middle" fill="#2E7D32"><tspan font-weight="bold">3:</tspan> λ, S / E</text>
+<text x="327.5" y="43.0" font-size="12" text-anchor="middle" fill="#EF6C00"><tspan font-weight="bold">4:</tspan> λ, E / 1E0</text>
+<text x="327.5" y="57.0" font-size="12" text-anchor="middle" fill="#6A1B9A"><tspan font-weight="bold">5:</tspan> λ, E / S</text>
+<text x="327.5" y="71.0" font-size="12" text-anchor="middle" fill="#00838F"><tspan font-weight="bold">6:</tspan> λ, E / λ</text>
+<text x="327.5" y="85.0" font-size="12" text-anchor="middle" fill="#AD1457"><tspan font-weight="bold">7:</tspan> 0, 0 / λ</text>
+<text x="327.5" y="99.0" font-size="12" text-anchor="middle" fill="#827717"><tspan font-weight="bold">8:</tspan> 1, 1 / λ</text>
+<line x1="351.5" y1="155.0" x2="521.0" y2="155.0" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="521.0,155.0 510.8,159.1 510.8,150.9" fill="#455A64"/>
+<text x="436.2" y="146.0" font-size="12" text-anchor="middle" fill="#4E342E"><tspan font-weight="bold">9:</tspan> λ, Z / λ</text>
+<circle cx="110.0" cy="155.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<line x1="56.0" y1="155.0" x2="86.0" y2="155.0" stroke="#455A64" stroke-width="1.6"/>
+<polygon points="86.0,155.0 75.8,159.1 75.8,150.9" fill="#455A64"/>
+<text x="110.0" y="159.0" font-size="12" font-weight="bold" text-anchor="middle">q0</text>
+<circle cx="327.5" cy="155.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<text x="327.5" y="159.0" font-size="12" font-weight="bold" text-anchor="middle">q1</text>
+<circle cx="545.0" cy="155.0" r="24" fill="#FFFFFF" stroke="#455A64" stroke-width="1.6"/>
+<circle cx="545.0" cy="155.0" r="19.5" fill="none" stroke="#455A64" stroke-width="1.6"/>
+<text x="545.0" y="159.0" font-size="12" font-weight="bold" text-anchor="middle">q2</text>
+</svg>

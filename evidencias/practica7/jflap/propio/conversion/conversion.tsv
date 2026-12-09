@@ -1,0 +1,3 @@
+producciones	(q0Zq0)→b(q0Bq0)(q0Zq0) (q0Zq0)→b(q0Bq1)(q1Zq0) (q0Zq1)→b(q0Bq0)(q0Zq1) (q0Zq1)→b(q0Bq1)(q1Zq1) (q0Aq0)→a(q0Aq0)(q0Aq0) (q0Aq0)→a(q0Aq1)(q1Aq0) (q0Aq1)→a(q0Aq0)(q0Aq1) (q0Aq1)→a(q0Aq1)(q1Aq1) (q0Bq0)→b(q0Bq0)(q0Bq0) (q0Bq0)→b(q0Bq1)(q1Bq0) (q0Bq1)→b(q0Bq0)(q0Bq1) (q0Bq1)→b(q0Bq1)(q1Bq1) (q0Zq0)→a(q0Aq0)(q0Zq0) (q0Zq0)→a(q0Aq1)(q1Zq0) (q0Zq1)→a(q0Aq0)(q0Zq1) (q0Zq1)→a(q0Aq1)(q1Zq1) (q0Aq0)→b (q0Bq0)→a (q0Zq1)→λ
+aviso-exportar	Message: Your list of rules has been trimmed.
+gramatica	S→bBS S→aFS S→λ B→a F→b B→bBB F→aFF

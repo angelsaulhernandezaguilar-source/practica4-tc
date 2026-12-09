@@ -1,0 +1,15 @@
+gramatica	S→10 S→0A A→1BB B→0 C→1 C→00A C→00B B→1AC
+cadena	10	Accept	2
+cadena	0100	Accept	6
+cadena	01011001	Accept	28
+cadena	01110010	Accept	36
+cadena	λ	Reject	0
+cadena	0	Reject	1
+cadena	1	Reject	1
+cadena	01	Reject	2
+cadena	00	Reject	2
+cadena	100	Reject	2
+cadena	0101	Reject	4
+cadena	0110	Reject	4
+cadena	1010	Reject	2
+cadena	010	Reject	2

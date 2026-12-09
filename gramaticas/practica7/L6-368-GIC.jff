@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><!--Created with JFLAP 7.1.--><structure>
+	<type>grammar</type>
+	<!--The list of productions.-->
+	<production>
+		<left>S</left>
+		<right>10</right>
+	</production>
+	<production>
+		<left>S</left>
+		<right>0A</right>
+	</production>
+	<production>
+		<left>A</left>
+		<right>1BB</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>0</right>
+	</production>
+	<production>
+		<left>C</left>
+		<right>1</right>
+	</production>
+	<production>
+		<left>C</left>
+		<right>00A</right>
+	</production>
+	<production>
+		<left>C</left>
+		<right>00B</right>
+	</production>
+	<production>
+		<left>B</left>
+		<right>1AC</right>
+	</production>
+</structure>
