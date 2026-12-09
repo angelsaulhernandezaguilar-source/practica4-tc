@@ -1,0 +1,37 @@
+PR #16 — practica7-gic-adp — 2026-12-09
+https://github.com/angelsaulhernandezaguilar-source/practica4-tc/pull/16
+https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415184631
+
+
+✓ practica7-gic-adp pruebas angelsaulhernandezaguilar-source/practica2-tc#16 · 48415184631
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ pytest (3.12) in 24s (ID 148701226275)
+✓ pytest (3.11) in 37s (ID 148701226677)
+✓ pytest (3.13) in 36s (ID 148701226878)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.12): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.11): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+pytest (3.13): .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415184631
+
+--- gh pr checks 16
+pytest (3.11)	pass	35s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415170991/job/148701174374	
+pytest (3.11)	pass	37s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415184631/job/148701226677	
+pytest (3.12)	pass	38s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415170991/job/148701174990	
+pytest (3.12)	pass	24s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415184631/job/148701226275	
+pytest (3.13)	pass	27s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415170991/job/148701174978	
+pytest (3.13)	pass	36s	https://github.com/angelsaulhernandezaguilar-source/practica4-tc/actions/runs/48415184631/job/148701226878	
+
+--- pytest (3.12), final del registro
+3907 passed in 11.95s
