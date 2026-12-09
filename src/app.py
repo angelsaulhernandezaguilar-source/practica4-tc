@@ -14,6 +14,9 @@ Este archivo solo conecta controles con el núcleo:
   la simulación gráfica (Práctica 5). Aquí solo se pinta lo que ese módulo calcula.
 * pila.py — los autómatas de pila: definición, archivos .jff, exploración de las
   configuraciones y cuadros de la simulación (Práctica 6).
+* equivalencia.py — la conversión de una gramática independiente del contexto en
+  autómata de pila y la inversa, el analizador de la gramática y el reporte que
+  compara los dos modelos (Práctica 7).
 
 Ninguna regla del autómata vive aquí; por eso el núcleo se prueba con pytest
 sin abrir la interfaz.
@@ -60,9 +63,35 @@ from expresiones import (
 )
 from formatos import FormatoInvalido, a_texto, desde_texto, posiciones, resumen_quintupla
 from validadores import VALIDADORES
+from equivalencia import (
+    ACEPTA,
+    COINCIDEN,
+    DISCREPANCIA,
+    INCONCLUSO,
+    INICIO as INICIO_GIC,
+    LECTURA as LECTURA_GIC,
+    PRODUCCION as PRODUCCION_GIC,
+    RECHAZA,
+    SALIDA as SALIDA_GIC,
+    SIN_COMPARAR,
+    GramaticaInvalida,
+    analizar,
+    color_de,
+    comparar as comparar_modelos,
+    escribir_gramatica,
+    gramatica_a_pila,
+    leer_cadenas,
+    leer_gramatica,
+    nombre_variable,
+    pila_a_gramatica,
+    produccion_general,
+    texto_produccion,
+)
+from gramaticas import leer_jff as leer_gramatica_jff
 from pila import (
     CRITERIOS,
     ESTADO_FINAL,
+    LIMITE as LIMITE_PILA,
     FormatoDePilaInvalido,
     SimulacionDePila,
     desde_definicion,
@@ -98,6 +127,7 @@ from lenguajes import (
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CARPETA_EJEMPLOS = RAIZ / "automatas"
 CARPETA_PILA = RAIZ / "pila"
+CARPETA_GRAMATICAS = RAIZ / "gramaticas"
 
 # Modos de simulación de un autómata no determinista (ver docs/03-simulador.md).
 TODOS_LOS_CAMINOS = "caminos"
@@ -263,7 +293,8 @@ def tabla_de_filas(filas, resaltar=None) -> ft.DataTable:
 # ----------------------------------------------------------------------
 
 def main(page: ft.Page):
-    page.title = "Prácticas 2 a 6 — Simulador de autómatas finitos, expresiones regulares y autómatas de pila"
+    page.title = ("Prácticas 2 a 7 — Simulador de autómatas finitos, expresiones regulares, autómatas de pila y "
+                  "gramáticas")
     page.padding = 16
     page.scroll = ft.ScrollMode.AUTO
 
@@ -1599,15 +1630,332 @@ def main(page: ft.Page):
     ], spacing=10)
     fijar_pila(ejemplo_anexo1())
 
+    # ------------------------------------------------------------------
+    # Pestaña 11: gramática ↔ autómata de pila (Práctica 7, Ejercicio 2)
+    # ------------------------------------------------------------------
+    def gramaticas_disponibles() -> list[str]:
+        if not CARPETA_GRAMATICAS.is_dir():
+            return []
+        return sorted(str(r.relative_to(CARPETA_GRAMATICAS)).replace(os.sep, "/")
+                      for r in CARPETA_GRAMATICAS.rglob("*.jff"))
+
+    lista_gram = ft.Dropdown(label="Gramáticas del repositorio", width=360, enable_filter=True, editable=True,
+                             options=[ft.DropdownOption(n) for n in gramaticas_disponibles()])
+    campo_gram = ft.TextField(label="Gramática: una variable por renglón, «A -> α | β»   (λ = vacío; la primera es "
+                                    "la inicial)", multiline=True, min_lines=4, max_lines=12, width=560,
+                              value="S -> aSb | λ", text_style=ft.TextStyle(font_family="monospace"))
+    error_e = ft.Text(color=ft.Colors.RED_700, selectable=True)
+    conversion_e = ft.Column(spacing=6)
+    dibujo_e = ft.Row(scroll=ft.ScrollMode.AUTO)
+    campo_cadena_e = ft.TextField(label="Cadena w (vacía = λ)", width=280)
+    resultado_e = ft.Column(spacing=6)
+    campo_cadenas_e = ft.TextField(label="Cadenas del reporte, separadas por comas o renglones (λ = vacía)",
+                                   multiline=True, min_lines=2, max_lines=6, width=560,
+                                   value="λ, ab, aabb, abab, aabbab")
+    campo_limite_e = ft.TextField(label="Límite de configuraciones", width=220, value=str(LIMITE_PILA))
+    reporte_e = ft.Column(spacing=6)
+    inversa_e = ft.Column(spacing=6)
+    contra_e = ft.Dropdown(label="Autómata con el que se compara la gramática", width=460, value="propio", options=[
+        ft.DropdownOption(key="propio", text="El que se construye a partir de la gramática"),
+        ft.DropdownOption(key="pila10", text="El autómata de pila de la pestaña 10")])
+    # ``pda`` es el autómata construido a partir de la gramática (None si la gramática cambió después).
+    eq = {"gramatica": None, "pda": None, "reporte": None, "lienzo": None, "comparado": None}
+
+    def ficha_color(numero):
+        """El número de una transición, con su color: el mismo en la tabla y en la explicación."""
+        return ft.Container(ft.Text(str(numero), color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD, size=12),
+                            bgcolor=color_de(numero), width=26, height=26, border_radius=13,
+                            alignment=ft.Alignment.CENTER)
+
+    def renglon_color(numero, *textos):
+        return ft.Row([ficha_color(numero)] + [ft.Text(t, selectable=True, color=color_de(numero) if k < 2 else None,
+                                                 weight=ft.FontWeight.BOLD if k < 2 else None,
+                                                 font_family="monospace" if k < 2 else None,
+                                                 width=(230, 290, 520)[k])
+                                         for k, t in enumerate(textos)],
+                      vertical_alignment=ft.CrossAxisAlignment.START)
+
+    def leer_gramatica_e():
+        """La gramática escrita, o None (con el error a la vista) si no es válida."""
+        try:
+            g = leer_gramatica(campo_gram.value)
+        except GramaticaInvalida as err:
+            error_e.value = str(err)
+            page.update()
+            return None
+        error_e.value = ""
+        eq["gramatica"] = g
+        return g
+
+    def convertir_gramatica(e=None, actualizar=True):
+        g = leer_gramatica_e()
+        if g is None:
+            return
+        try:
+            c = gramatica_a_pila(g, "gic-a-adp")
+        except (GramaticaInvalida, AutomataInvalido) as err:
+            error_e.value = str(err)
+            page.update()
+            return
+        eq["pda"] = c.automata
+        contra_e.value = "propio"
+        titulos = {INICIO_GIC: "1. Transición inicial", PRODUCCION_GIC: "2. Una transición λ por cada producción",
+                   LECTURA_GIC: "3. Transiciones de lectura: una por cada terminal", SALIDA_GIC: "4. Salida"}
+        controles = [ft.Text(f"Autómata de pila equivalente: {c.automata.tipo}, {len(c.automata.estados)} estados y "
+                             f"{len(c.automata.transiciones)} transiciones.", weight=ft.FontWeight.BOLD)]
+        controles += [ft.Text(a, color=ft.Colors.ORANGE_900) for a in c.avisos]
+        for tipo, titulo in titulos.items():
+            controles.append(ft.Text(titulo, weight=ft.FontWeight.BOLD))
+            controles += [renglon_color(p.numero, p.origen, str(p.transicion), p.explicacion) for p in c.de_tipo(tipo)]
+        controles.append(ft.Text("Criterio de aceptación", weight=ft.FontWeight.BOLD))
+        controles.append(ft.Text(c.criterio, selectable=True, width=1060))
+        conversion_e.controls = controles
+        eq["lienzo"] = Lienzo(c.automata.esqueleto(), ancho_minimo=520, alto_minimo=260, rotulado=True)
+        dibujo_e.controls = [eq["lienzo"].control]
+        resultado_e.controls, reporte_e.controls, eq["reporte"] = [], [], None
+        if actualizar:
+            avisar("Gramática convertida. El autómata se puede simular paso a paso en la pestaña 10.")
+            page.update()
+
+    def cargar_gramatica_ejemplo(e):
+        if not lista_gram.value:
+            return
+        try:
+            g = leer_gramatica_jff(CARPETA_GRAMATICAS / lista_gram.value)
+        except (ValueError, IndexError) as err:
+            avisar(f"No se pudo leer {lista_gram.value}: {err}", error=True)
+            return
+        campo_gram.value = escribir_gramatica(g)
+        convertir_gramatica()
+
+    def modelos_e():
+        """(gramática, autómata) que se comparan; convierte la gramática si todavía no hay autómata."""
+        g = leer_gramatica_e()
+        if g is None:
+            return None
+        if contra_e.value == "pila10":
+            if ap["pda"] is None:
+                avisar("Primero defina o cargue un autómata de pila en la pestaña 10.", error=True)
+                return None
+            return g, ap["pda"]
+        if eq["pda"] is None:
+            convertir_gramatica(actualizar=False)
+            if eq["pda"] is None:
+                return None
+        return g, eq["pda"]
+
+    def limite_e() -> int:
+        try:
+            return max(10, int(campo_limite_e.value))
+        except (TypeError, ValueError):
+            campo_limite_e.value = str(LIMITE_PILA)
+            return LIMITE_PILA
+
+    COLOR_RESULTADO = {ACEPTA: ft.Colors.GREEN_800, RECHAZA: ft.Colors.RED_800, INCONCLUSO: ft.Colors.ORANGE_800}
+
+    def procesar_cadena(e=None):
+        modelos = modelos_e()
+        if modelos is None:
+            return
+        g, pda = modelos
+        w = "" if (campo_cadena_e.value or "").strip() in ("λ", "ε") else (campo_cadena_e.value or "").strip()
+        fila = comparar_modelos({"Gramática": g, "Autómata de pila": pda}, [w], limite_e()).filas[0]
+        rg, rp = fila.resultados["Gramática"], fila.resultados["Autómata de pila"]
+        analisis = analizar(g, w)
+        controles = [
+            ft.Text(f"Gramática (analizador): «{mostrar_cadena(w)}» {rg.estado.upper()}", size=16,
+                    weight=ft.FontWeight.BOLD, color=COLOR_RESULTADO[rg.estado]),
+            ft.Text("Derivación por la izquierda: " + analisis.texto() if analisis.acepta else
+                    "La gramática no genera la cadena: no hay derivación.", selectable=True, width=1060),
+        ]
+        if analisis.acepta:
+            filas = [["Paso", "Producción aplicada", "Forma sentencial"], ["0", "variable inicial", g.inicial]]
+            filas += [[str(k), texto_produccion(p), f or "λ"]
+                      for k, (p, f) in enumerate(zip(analisis.producciones, analisis.derivacion[1:]), 1)]
+            controles.append(ft.Row([tabla_de_filas(filas)], scroll=ft.ScrollMode.AUTO))
+        controles.append(ft.Text(f"Autómata de pila (simulador de la Práctica 6): «{mostrar_cadena(w)}» "
+                                 f"{rp.estado.upper()}", size=16, weight=ft.FontWeight.BOLD,
+                                 color=COLOR_RESULTADO[rp.estado]))
+        sim = SimulacionDePila(pda, w, limite_e())
+        controles.append(ft.Text(
+            f"Se exploraron {sim.exploracion.total} configuraciones. " +
+            ("Recorrido que acepta:" if sim.acepta else
+             "La exploración llegó al límite sin encontrar un recorrido que acepte: el resultado es inconcluso. "
+             "Recorrido que más entrada consumió:" if sim.indeciso else
+             "Ningún recorrido consume toda la entrada y cumple el criterio. Recorrido que más entrada consumió:"),
+            selectable=True, width=1060))
+        controles.append(ft.Row([tabla_de_filas(sim.tabla())], scroll=ft.ScrollMode.AUTO))
+        comparacion = fila.comparacion
+        controles.append(ft.Text(
+            {COINCIDEN: "Los dos modelos coinciden.",
+             DISCREPANCIA: "DISCREPANCIA: los dos modelos dan resultados concluyentes distintos; no son equivalentes.",
+             SIN_COMPARAR: "Sin comparar: el resultado del autómata es inconcluso."}[comparacion],
+            size=16, weight=ft.FontWeight.BOLD,
+            color=ft.Colors.RED_800 if comparacion == DISCREPANCIA else ft.Colors.BLUE_GREY_800))
+        resultado_e.controls = controles
+        page.update()
+
+    def simular_en_pila(e):
+        """Pasa el autómata y la cadena a la pestaña 10, donde se avanza y retrocede por transición."""
+        modelos = modelos_e()
+        if modelos is None:
+            return
+        fijar_pila(modelos[1], "Autómata de la pestaña 11 listo para simular.")
+        campo_cadena_p.value = campo_cadena_e.value or ""
+        pestanas.selected_index = 9
+        page.update()
+
+    def generar_reporte(e=None):
+        modelos = modelos_e()
+        if modelos is None:
+            return
+        g, pda = modelos
+        cadenas = leer_cadenas(campo_cadenas_e.value)
+        if not cadenas:
+            avisar("Escriba al menos una cadena para el reporte.", error=True)
+            return
+        r = comparar_modelos({"Gramática": g, "Autómata de pila": pda}, cadenas, limite_e())
+        eq["reporte"], eq["comparado"] = r, pda
+        tabla = r.tabla()
+        colores = {ACEPTA: ft.Colors.GREEN_800, RECHAZA: ft.Colors.RED_800, INCONCLUSO: ft.Colors.ORANGE_800,
+                   DISCREPANCIA: ft.Colors.RED_800}
+        datos = ft.DataTable(
+            columns=[ft.DataColumn(ft.Text(c, weight=ft.FontWeight.BOLD)) for c in tabla[0]],
+            rows=[ft.DataRow([ft.DataCell(ft.Text(c, selectable=True, color=colores.get(c),
+                                                  weight=ft.FontWeight.BOLD if c in colores else None))
+                              for c in f]) for f in tabla[1:]],
+            border=ft.Border.all(1, ft.Colors.GREY_400), horizontal_lines=ft.BorderSide(0.5, ft.Colors.GREY_300))
+        reporte_e.controls = [
+            ft.Row([datos], scroll=ft.ScrollMode.AUTO),
+            ft.Text(r.conclusion(), selectable=True, width=1060, weight=ft.FontWeight.BOLD,
+                    color=ft.Colors.RED_800 if r.refutada else ft.Colors.BLUE_GREY_900),
+        ]
+        page.update()
+
+    async def guardar_reporte(e):
+        if eq["reporte"] is None:
+            generar_reporte()
+        if eq["reporte"] is None:
+            return
+        texto = eq["reporte"].a_markdown("Reporte de equivalencia entre la gramática y el autómata de pila")
+        texto += "\n## Gramática\n\n```\n" + escribir_gramatica(eq["gramatica"]) + "\n```\n"
+        texto += "\n## Autómata de pila\n\n```\n" + eq["comparado"].resumen() + "\n```\n"
+        await guardar_archivo("reporte-equivalencia.md", texto.encode("utf-8"))
+
+    def convertir_pila_e(e):
+        """Conversión inversa: el autómata de la pestaña 10 se convierte en gramática."""
+        pda = ap["pda"]
+        if pda is None:
+            avisar("Primero defina o cargue un autómata de pila en la pestaña 10.", error=True)
+            return
+        try:
+            c = pila_a_gramatica(pda)
+        except AutomataInvalido as err:
+            avisar(str(err), error=True)
+            return
+        controles = [ft.Text(f"Autómata de partida: {pda.nombre or 'autómata de pila'} — {pda.tipo}.",
+                             weight=ft.FontWeight.BOLD),
+                     ft.Text("Criterio de aceptación y normalización", weight=ft.FontWeight.BOLD)]
+        controles += [ft.Text("• " + n, selectable=True, width=1060) for n in c.notas]
+        controles.append(ft.Text("Producciones iniciales: " + "   ".join(produccion_general(p) for p in c.iniciales),
+                                 selectable=True, width=1060, font_family="monospace"))
+        controles.append(ft.Text(f"Producciones que aporta cada transición ({len(c.completas)} en total con las "
+                                 f"iniciales; a la derecha, cuántas se eliminan por usar variables inútiles)", weight=ft.FontWeight.BOLD))
+        for a in c.aportes[:60]:
+            vivas = "   ".join(produccion_general(p) for p in a.utiles) or "(ninguna útil)"
+            muertas = len(a.producciones) - len(a.utiles)
+            controles.append(ft.Row([
+                ficha_color(a.numero),
+                ft.Text(str(a.transicion), color=color_de(a.numero), weight=ft.FontWeight.BOLD,
+                        font_family="monospace", width=300, selectable=True),
+                ft.Text(vivas, color=color_de(a.numero), font_family="monospace", width=520, selectable=True),
+                ft.Text(f"+ {muertas} eliminadas" if muertas else "", color=ft.Colors.GREY_600, width=140),
+            ], vertical_alignment=ft.CrossAxisAlignment.START))
+        if len(c.aportes) > 60:
+            controles.append(ft.Text(f"(se muestran 60 de {len(c.aportes)} transiciones)", italic=True))
+        if c.inutiles:
+            controles.append(ft.Text(f"Variables inútiles eliminadas ({len(c.inutiles)}): "
+                                     + ", ".join(nombre_variable(v) for v in c.inutiles[:40])
+                                     + (" …" if len(c.inutiles) > 40 else ""), selectable=True, width=1060))
+        if c.sustituciones:
+            controles.append(ft.Text("Sustituciones: " + "; ".join(c.sustituciones) + ".", selectable=True,
+                                     width=1060))
+        nombres = ", ".join(f"{letra} = {nombre_variable(v)}" for v, letra in c.nombres.items() if letra != "S")
+        if nombres:
+            controles.append(ft.Text("Variables renombradas: " + nombres, selectable=True, width=1060))
+        controles.append(ft.Text("Gramática equivalente" + (" (el lenguaje es vacío: S no genera ninguna cadena)"
+                                                             if c.vacio else ""), weight=ft.FontWeight.BOLD))
+        controles.append(ft.Text(str(c.gramatica), selectable=True, font_family="monospace", size=15))
+        inversa_e.controls = controles
+        campo_gram.value = escribir_gramatica(c.gramatica)
+        error_e.value = ""
+        eq.update(gramatica=c.gramatica, pda=None, reporte=None)
+        contra_e.value = "pila10"
+        conversion_e.controls = [ft.Text(
+            f"La gramática de arriba se obtuvo del autómata «{pda.nombre or 'de la pestaña 10'}». La cadena y el "
+            f"reporte la comparan con ese autómata (el de la pestaña 10). Pulse «Convertir a autómata de pila» para "
+            f"compararla con el autómata que se construye a partir de ella.", italic=True, width=1060)]
+        dibujo_e.controls, resultado_e.controls, reporte_e.controls = [], [], []
+        avisar("Autómata convertido en gramática.")
+        page.update()
+
+    def al_editar_gramatica(e):
+        eq["pda"], eq["reporte"] = None, None   # la gramática cambió: su autómata se reconstruye al comparar
+
+    def al_cambiar_comparacion(e):
+        eq["reporte"] = None
+        resultado_e.controls, reporte_e.controls = [], []
+        page.update()
+
+    contra_e.on_select = al_cambiar_comparacion
+
+    campo_gram.on_change = al_editar_gramatica
+
+    pestana_equivalencia = ft.Column([
+        ft.Text("Gramática independiente del contexto ↔ autómata de pila (Práctica 7)", size=20,
+                weight=ft.FontWeight.BOLD),
+        ft.Text("Las mayúsculas son variables y cualquier otro carácter es un terminal. Cada lado izquierdo debe ser "
+                "una sola variable. El número y el color de cada transición son los mismos en todas las tablas.",
+                italic=True),
+        ft.Row([lista_gram, ft.Button("Cargar", on_click=cargar_gramatica_ejemplo)], wrap=True),
+        campo_gram,
+        ft.Row([ft.FilledButton("Convertir a autómata de pila", icon=ft.Icons.SYNC_ALT, on_click=convertir_gramatica)],
+               wrap=True),
+        error_e, conversion_e, dibujo_e,
+        ft.Divider(),
+        ft.Text("La misma cadena en los dos modelos", size=18, weight=ft.FontWeight.BOLD),
+        contra_e,
+        ft.Row([campo_cadena_e,
+                ft.FilledButton("Procesar la cadena", icon=ft.Icons.PLAY_ARROW, on_click=procesar_cadena),
+                ft.Button("Simular paso a paso en la pestaña 10", icon=ft.Icons.OPEN_IN_NEW,
+                          on_click=simular_en_pila)], wrap=True),
+        resultado_e,
+        ft.Divider(),
+        ft.Text("Reporte de equivalencia", size=18, weight=ft.FontWeight.BOLD),
+        ft.Row([campo_cadenas_e, campo_limite_e], wrap=True),
+        ft.Row([ft.FilledButton("Generar reporte", icon=ft.Icons.FACT_CHECK, on_click=generar_reporte),
+                ft.Button("Guardar reporte (.md)", icon=ft.Icons.SAVE, on_click=guardar_reporte)], wrap=True),
+        reporte_e,
+        ft.Divider(),
+        ft.Text("Conversión inversa: autómata de pila → gramática", size=18, weight=ft.FontWeight.BOLD),
+        ft.Text("Toma el autómata de pila definido o cargado en la pestaña 10 y construye la gramática por "
+                "tripletas [p X q].", italic=True),
+        ft.Row([ft.FilledButton("Convertir el autómata de la pestaña 10 en gramática", icon=ft.Icons.SYNC_ALT,
+                                on_click=convertir_pila_e)], wrap=True),
+        inversa_e,
+    ], spacing=10)
+    convertir_gramatica(actualizar=False)
+
     pestanas = ft.Tabs(
-        length=10,
+        length=11,
         selected_index=0,
         content=ft.Column([
             ft.TabBar(tabs=[ft.Tab(label="1. Definir"), ft.Tab(label="2. Autómata"),
                             ft.Tab(label="3. Simular"), ft.Tab(label="4. Lenguajes"),
                             ft.Tab(label="5. Paso a paso"), ft.Tab(label="6. ER → autómata"),
                             ft.Tab(label="7. Autómata → ER"), ft.Tab(label="8. Validadores"),
-                            ft.Tab(label="9. Dibujo y simulación"), ft.Tab(label="10. Autómata de pila")]),
+                            ft.Tab(label="9. Dibujo y simulación"), ft.Tab(label="10. Autómata de pila"),
+                            ft.Tab(label="11. GIC ↔ autómata de pila")]),
             ft.TabBarView(controls=[
                 ft.Container(ft.Column([pestana_definir], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([vista], scroll=ft.ScrollMode.AUTO), padding=10),
@@ -1619,6 +1967,7 @@ def main(page: ft.Page):
                 ft.Container(ft.Column([pestana_validadores], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_grafica], scroll=ft.ScrollMode.AUTO), padding=10),
                 ft.Container(ft.Column([pestana_pila], scroll=ft.ScrollMode.AUTO), padding=10),
+                ft.Container(ft.Column([pestana_equivalencia], scroll=ft.ScrollMode.AUTO), padding=10),
             ], expand=True),
         ], expand=True),
         expand=True,

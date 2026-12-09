@@ -742,6 +742,38 @@ def a_estado_final(pda: AutomataDePila, fondo: str = "X", inicial: str = "i", fi
                           f"{pda.nombre}-R").validar()
 
 
+def _nuevo(candidatos, usados) -> str:
+    """El primer candidato que no está en ``usados``."""
+    for c in candidatos:
+        if c not in usados:
+            return c
+    raise AutomataInvalido("No quedan nombres libres para los símbolos o estados nuevos.")
+
+
+def a_pila_vacia(pda: AutomataDePila, fondo: str | None = None, inicial: str | None = None,
+                 vaciador: str | None = None) -> AutomataDePila:
+    """Autómata que acepta por pila vacía el lenguaje que ``pda`` acepta por estado final (Práctica 7).
+
+    Construcción usual: un estado inicial nuevo coloca un fondo nuevo debajo
+    del símbolo inicial, de modo que ``pda`` nunca vacía la pila por su
+    cuenta (si lo hiciera sin estar en un estado final se aceptaría por
+    accidente). Desde cada estado final se pasa con λ a un estado vaciador,
+    que desapila todo, incluido el fondo. El símbolo inicial no cambia.
+    """
+    gamma = pda.alfabeto_pila
+    fondo = fondo or _nuevo("XYWVUTRPNMLKJHGFEDCBA#$", gamma)
+    inicial = inicial or _nuevo(["i"] + [f"i{k}" for k in range(1, 50)], pda.estados)
+    vaciador = vaciador or _nuevo(["v"] + [f"v{k}" for k in range(1, 50)], pda.estados)
+    if fondo in gamma or len(fondo) != 1 or inicial in pda.estados or vaciador in pda.estados or inicial == vaciador:
+        raise AutomataInvalido("El fondo y los estados nuevos no deben existir ya en el autómata.")
+    trans = [Transicion(inicial, "", pda.simbolo_inicial, pda.simbolo_inicial + fondo, pda.inicial)]
+    trans += pda.transiciones
+    trans += [Transicion(q, "", "", "", vaciador) for q in pda.estados if q in pda.aceptacion]
+    trans += [Transicion(vaciador, "", x, "", vaciador) for x in gamma + [fondo]]
+    return AutomataDePila([inicial] + pda.estados + [vaciador], inicial, [], trans, pda.simbolo_inicial, PILA_VACIA,
+                          f"{pda.nombre}-V").validar()
+
+
 def ejemplo_anexo1() -> AutomataDePila:
     """El autómata del Anexo 1 del enunciado: L = {aⁿbⁿ : n ≥ 1}, con X en el fondo e Y por cada a."""
     return AutomataDePila(["q0", "q1", "q2"], "q0", ["q2"], leer_transiciones("""
